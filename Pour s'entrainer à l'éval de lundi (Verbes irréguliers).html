@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Verbes irréguliers</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    table { border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #333; padding: 8px; text-align: center; min-width: 120px; }
+    input { width: 100%; box-sizing: border-box; }
+    .correct { background-color: #c8f7c5; }
+    .incorrect { background-color: #f7c5c5; }
+    button { margin-right: 10px; padding: 8px 12px; }
+    .note { font-style: italic; margin-top: 10px; color: #555; }
+  </style>
+</head>
+<body>
+
+<h2>Verbes irréguliers</h2>
+
+<table id="verbTable">
+  <thead>
+    <tr>
+      <th>BV</th>
+      <th>Prétérit</th>
+      <th>PP</th>
+      <th>Trad</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<button onclick="checkAnswers()">Vérifier les réponses</button>
+<button onclick="generateTable()">Générer un autre tableau</button>
+
+<div class="note">Attention, l'orthographe compte</div>
+
+<script>
+const verbs = [
+  { bv: 'be', pret: 'was/were', pp: 'been', trad: 'être' },
+  { bv: 'become', pret: 'became', pp: 'become', trad: 'devenir' },
+  { bv: 'begin', pret: 'began', pp: 'begun', trad: 'commencer' },
+  { bv: 'bet', pret: 'bet', pp: 'bet', trad: 'parier' },
+  { bv: 'blow', pret: 'blew', pp: 'blown', trad: 'souffler' },
+  { bv: 'break', pret: 'broke', pp: 'broken', trad: 'casser' },
+  { bv: 'bring', pret: 'brought', pp: 'brought', trad: 'apporter' },
+  { bv: 'build', pret: 'built', pp: 'built', trad: 'construire' },
+  { bv: 'burn', pret: 'burnt/burned', pp: 'burnt/burned', trad: 'brûler' },
+  { bv: 'buy', pret: 'bought', pp: 'bought', trad: 'acheter' }
+];
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+// Supprime les accents pour comparaison
+function normalizeString(str) {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function generateTable() {
+  const tbody = document.querySelector('#verbTable tbody');
+  tbody.innerHTML = '';
+
+  shuffle([...verbs]).forEach(verb => {
+    const filledIndex = Math.floor(Math.random() * 4);
+    const values = [verb.bv, verb.pret, verb.pp, verb.trad];
+
+    const tr = document.createElement('tr');
+
+    values.forEach((value, index) => {
+      const td = document.createElement('td');
+      if (index === filledIndex) {
+        td.textContent = value;
+        td.dataset.answer = value;
+      } else {
+        const input = document.createElement('input');
+        input.dataset.answer = value;
+        td.appendChild(input);
+      }
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function checkAnswers() {
+  document.querySelectorAll('input').forEach(input => {
+    const correctRaw = input.dataset.answer;
+    const userRaw = input.value;
+
+    input.classList.remove('correct', 'incorrect');
+    if (userRaw.trim() === '') return;
+
+    // Gérer les variantes séparées par /
+    const correctVariants = correctRaw.split('/').map(v => normalizeString(v));
+    const userVariants = userRaw.split('/').map(v => normalizeString(v));
+
+    // Vérifie si les deux listes ont les mêmes éléments (ordre indifférent)
+    const isCorrect = correctVariants.length === userVariants.length &&
+                      correctVariants.every(v => userVariants.includes(v));
+
+    if (isCorrect) {
+      input.classList.add('correct');
+    } else {
+      input.classList.add('incorrect');
+    }
+  });
+}
+
+generateTable();
+</script>
+
+</body>
+</html>
